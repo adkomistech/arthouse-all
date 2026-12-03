@@ -9,8 +9,8 @@
   "projects": [
     {"slug": "above-condominium", "name": "Above Element Condominium", "items": [
       {"k": "saleskit", "t": "pdf", "id": {"en": "1Fq293BRL9nqcgpa6vxsSe5arHUvLsdE9", "ru": "1pyRpk4-t3ShMSexVkQI3P4chjKt1icqv"}},
-      {"k": "priceA", "t": "pdf", "id": "1dxB2ms3477Fegy6BuMuyqGZjTJoo-FA2"},
-      {"k": "priceB", "t": "pdf", "id": "17GNF8zwv6FnTzGkjAQQ7WdocYu1mkuTw"},
+      {"k": "priceA", "t": "pdf", "id": "172ybcg0HVo5xd-OzCXelgyw6pv6IR4xB"},
+      {"k": "priceB", "t": "pdf", "id": "1iQq-3G-OrwVXE7S2JrqYyrY_gBkfq7Ux"},
       {"k": "payment", "t": "pdf", "id": "1gQpAlDV1mzhJoJkrrSGrk9mbWbun2J81"},
       {"k": "finplan", "t": "pdf", "id": "1x7DnUMVSzSx9iVykW5QpgF0gw_LENRVA"},
       {"k": "profile", "t": "pdf", "id": {"en": "1v19fEq-I0ciMNxucSVNBuDpiPO9mF8QU", "ru": "1h3eEvKn0Z9dVdadc0FObOHz-wo2lPQpo"}},
@@ -22,7 +22,7 @@
     ]},
     {"slug": "above-villa", "name": "Above Element Villa", "items": [
       {"k": "saleskit", "t": "pdf", "id": {"en": "1O-THoAlje2OqGK-ueZdYlgVA_MWPRuuR", "ru": "1eHNkc11jWAzSvGuX4xyIAPlw1RXK-qHZ"}},
-      {"k": "price", "t": "pdf", "id": "102JDyhiy8BfTXnOApbdH4FfDHacTvVDQ"},
+      {"k": "price", "t": "pdf", "id": "14ljlHU3Uy8iaMt-oWAKEGsA09MmwWNb1"},
       {"k": "masterplan", "t": "folder", "id": "1FawSFaEvfOC-4QHqE7FBeK59tzy8DJ4-"},
       {"k": "layouts", "t": "folder", "id": "1o-5HEdSkAI9TAGxIX6F1PX86nIs2EVRG"},
       {"k": "photos", "t": "folder", "id": "1nDoVeIki4bvwZcCGbhl8nfzaSbbnS8bM"},
@@ -30,15 +30,15 @@
     ]},
     {"slug": "above-residence", "name": "Above Element Residence", "items": [
       {"k": "saleskit", "t": "pdf", "id": {"en": "1QdXgJ37spnxuKHZdG3i8UDVVlg84kxah", "ru": "1_LtiFTo-2i3wh2wrKKsDe6kMAjQj3NSV"}},
-      {"k": "price", "t": "pdf", "id": "1rFMZh-wEl-3PLnVnWwThTAS-Cxv_nR5t"},
+      {"k": "price", "t": "pdf", "id": "1GGIc7HjbuBmiQezT4qsztwxllSHJNCYx"},
       {"k": "masterplan", "t": "pdf", "id": "1qaR8HO38oHNrg3TAPqWImf8cfujChyq4"},
       {"k": "exterior", "t": "folder", "id": "10iXyRnRpuSRmWWgTf8d7fetkgnQ-bBVQ"},
       {"k": "interior", "t": "folder", "id": "1UrdjIBU76C9Pfmk_TKOM9Cara7o1snjU"}
     ]},
     {"slug": "hennessy-residence", "name": "Hennessy Residence", "items": [
       {"k": "saleskit", "t": "pdf", "id": {"en": "1Ir8AwONamOD2tZq-0tCJshr4ti4M00Wd", "ru": "1sJS9d1u_2FAYBjdSGYgb8QO6V7XpqH4O"}},
-      {"k": "price", "t": "pdf", "id": "19ZbIE_hJ4wUzF-Sa9Y_v5zUZ4TmvHB1T"},
-      {"k": "payment", "t": "pdf", "id": {"en": "10R7WctXgjusSCrBtGJITrjwCutST7vb6", "ru": "1XcuNZSjIQ5XYwnVDGLxUko3R9nzFPZ4d"}},
+      {"k": "price", "t": "pdf", "id": "14SJgRN1NHx5sx0X4wCLrwHN6iPGozBn9"},
+      {"k": "payment", "t": "pdf", "id": {"en": "1IV10aD_8H6xADGcZlL3QN2fQ8qOVXJQA", "ru": "1H44ztj5UpOe8-AB9EnJVPoFi5X6WKe35"}},
       {"k": "profile", "t": "pdf", "id": {"en": "1O3Ko96lsqXYCtnfe4ahTn3kWS8BupG8w", "ru": "1jeTW5n2-1usLMOklr-ZmWfixnT1f0VEy"}},
       {"k": "masterplan", "t": "folder", "id": "16oG5ewe7ayed8UOlpEPnyxYqSCIlI-rE"},
       {"k": "floor", "t": "folder", "id": "1TdG6A76wkUlxJYPLzlBhwux7HSD6dvIC"},
@@ -49,7 +49,7 @@
     ]},
     {"slug": "hennessy-villa", "name": "Hennessy Villa", "items": [
       {"k": "saleskit", "t": "pdf", "id": {"en": "1buwACW3qb0X-Kl_nqcAruEKKzYhYK9Uf", "ru": "1ToUi6HpOrAQxNMnHD6Uw8ia1wZRyReoB"}},
-      {"k": "price", "t": "pdf", "id": "1WS73fEjmST5tJN6IFfxJIkMYPQn3uh6v"},
+      {"k": "price", "t": "pdf", "id": "1u_1UJxsuaSqtS55IDdFoazzciVy5hLk7"},
       {"k": "profile", "t": "pdf", "id": {"en": "1QNsuUKPYIq4Z1UlWeCbrXPYfoed09GsX", "ru": "1F0iDf9pjhK7WJNqyZMVF2CX9GGcEGfb0"}},
       {"k": "masterplan", "t": "image", "id": "1CBItht-xap6h9LiJBj018XSeljlbtops"},
       {"k": "layouts", "t": "folder", "id": "1qpLmQcD_li6HWsFUQ8qjfV6nnMo4sEJC"},
