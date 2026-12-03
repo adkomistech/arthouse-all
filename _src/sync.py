@@ -25,7 +25,6 @@ PATHS_PATH = ROOT / "paths.json"
 STATE_PATH = ROOT / "sync-state.json"
 MIN_ITEMS = 500
 MIN_RATIO = 0.8        # новый список не меньше 80% прошлого
-MAX_REPLACED = 5       # замен за один прогон
 FOLDER_MIME = "application/vnd.google-apps.folder"
 
 
@@ -176,9 +175,6 @@ def main():
                 warn_lines.append(f"::warning::{slug} {k}: файл {old} пропал с диска, замена {new} спорная (подходит нескольким ссылкам), не меняю")
         else:
             mapping[olds[0]] = proposals[olds[0]]
-
-    if len(mapping) > MAX_REPLACED:
-        return fail(f"замен за прогон {len(mapping)} > {MAX_REPLACED} — похоже на сбой, ничего не меняю")
 
     # правка data.json
     new_text = text
