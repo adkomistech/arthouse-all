@@ -38,7 +38,7 @@
     {"slug": "hennessy-residence", "name": "Hennessy Residence", "items": [
       {"k": "saleskit", "t": "pdf", "id": {"en": "1Ir8AwONamOD2tZq-0tCJshr4ti4M00Wd", "ru": "1sJS9d1u_2FAYBjdSGYgb8QO6V7XpqH4O"}},
       {"k": "price", "t": "pdf", "id": "14SJgRN1NHx5sx0X4wCLrwHN6iPGozBn9"},
-      {"k": "payment", "t": "pdf", "id": {"en": "1IV10aD_8H6xADGcZlL3QN2fQ8qOVXJQA", "ru": "1H44ztj5UpOe8-AB9EnJVPoFi5X6WKe35"}},
+      {"k": "payment", "t": "pdf", "id": {"en": "1IV10aD_8H6xADGcZlL3QN2fQ8qOVXJQA", "ru": "188G6RVIWAq_Yu7gQpSoHe85aDZpTaQBr"}},
       {"k": "profile", "t": "pdf", "id": {"en": "1O3Ko96lsqXYCtnfe4ahTn3kWS8BupG8w", "ru": "1jeTW5n2-1usLMOklr-ZmWfixnT1f0VEy"}},
       {"k": "masterplan", "t": "folder", "id": "16oG5ewe7ayed8UOlpEPnyxYqSCIlI-rE"},
       {"k": "floor", "t": "folder", "id": "1TdG6A76wkUlxJYPLzlBhwux7HSD6dvIC"},
