@@ -62,33 +62,59 @@ class Replacement(unittest.TestCase):
         self.assertEqual(self.find([same, f("b", "Other.pdf")]), same)
 
 
+class RenamedRows(unittest.TestCase):
+    def test_same_name_replacement_is_not_listed(self):
+        import sync
+        paths = {"o1": {"name": "Payment Schedule.pdf"}, "o2": {"name": "Price.pdf"}}
+        mapping = {"o1": f("n1", "Payment option.pdf"), "o2": f("n2", "price.pdf")}
+        where = {"o1": ("s", "payment"), "o2": ("s", "price")}
+        self.assertEqual(sync.renamed_rows(mapping, where, paths),
+                         [("s", "payment", "Payment Schedule.pdf", "Payment option.pdf", "n1")])
+
+
 class MissingIssue(unittest.TestCase):
     LOST = [("hennessy-residence", "payment", "1IV10aD")]
+    REN = [("hennessy-residence", "payment", "Payment Schedule.pdf", "Payment option.pdf", "1mhMmFYM")]
 
-    def run_sync(self, existing, lost):
+    def run_sync(self, existing, lost, renamed=()):
         import json, sync
         calls = []
 
         def fake(cmd, **kw):
             calls.append(cmd[1:3])
-            out = json.dumps(existing) if cmd[1:3] == ["issue", "list"] else ""
-            return type("R", (), {"stdout": out})()
+            if cmd[1:3] == ["issue", "list"]:
+                return type("R", (), {"stdout": json.dumps(existing)})()
+            calls[-1] = cmd[1:3] + [cmd[cmd.index("--body") + 1]] if "--body" in cmd else cmd[1:3]
+            return type("R", (), {"stdout": ""})()
         with patch.dict("os.environ", {"GH_TOKEN": "t"}), patch("sync.subprocess.run", fake):
-            sync.sync_issue(lost)
+            sync.sync_issue(lost, renamed)
         return calls
 
+    def issue(self, body):
+        import sync
+        return {"number": 7, "title": sync.ISSUE_TITLE, "body": body}
+
     def test_created_when_missing(self):
-        self.assertEqual(self.run_sync([], self.LOST), [["issue", "list"], ["issue", "create"]])
+        calls = self.run_sync([], self.LOST)
+        self.assertEqual([c[:2] for c in calls], [["issue", "list"], ["issue", "create"]])
+        self.assertIn("1IV10aD", calls[1][2])
 
     def test_updated_only_when_list_changed(self):
-        import sync
-        body = "Файлы пропали с диска, замену синк не нашёл. Поправьте ссылку в `_src/data.json` вручную.\n\n- `hennessy-residence` · `payment` · старый id `1IV10aD`\n"
-        issue = {"number": 7, "title": sync.ISSUE_TITLE, "body": body}
-        self.assertEqual(self.run_sync([issue], self.LOST), [["issue", "list"]])
-        self.assertEqual(self.run_sync([issue], self.LOST + [("a", "b", "c")]), [["issue", "list"], ["issue", "edit"]])
+        body = self.run_sync([], self.LOST)[1][2]
+        self.assertEqual(len(self.run_sync([self.issue(body)], self.LOST)), 1)
+        self.assertEqual([c[:2] for c in self.run_sync([self.issue(body)], self.LOST + [("a", "b", "c")])][1:], [["issue", "edit"]])
 
-    def test_closed_when_list_is_empty(self):
-        import sync
-        issue = {"number": 7, "title": sync.ISSUE_TITLE, "body": "x"}
-        self.assertEqual(self.run_sync([issue], []), [["issue", "list"], ["issue", "close"]])
-        self.assertEqual(self.run_sync([], []), [["issue", "list"]])
+    def test_renamed_replacement_is_listed_and_accumulates(self):
+        body = self.run_sync([], [], self.REN)[1][2]
+        self.assertIn("Payment Schedule.pdf → Payment option.pdf", body)
+        more = [("a", "b", "x.pdf", "y.pdf", "id2")]
+        edited = self.run_sync([self.issue(body)], [], more)[1][2]   # в этом прогоне старой замены уже нет
+        self.assertIn("Payment option.pdf", edited)
+        self.assertIn("y.pdf", edited)
+
+    def test_closed_only_when_nothing_is_left(self):
+        lost_body = self.run_sync([], self.LOST)[1][2]
+        self.assertEqual([c[:2] for c in self.run_sync([self.issue(lost_body)], [])][1:], [["issue", "close"]])
+        ren_body = self.run_sync([], [], self.REN)[1][2]
+        self.assertEqual(len(self.run_sync([self.issue(ren_body)], [])), 1)   # замены ждут человека
+        self.assertEqual(len(self.run_sync([], [])), 1)

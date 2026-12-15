@@ -96,22 +96,44 @@ def gh(*args):
     return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
 
 
-def sync_issue(lost):
-    """Одна открытая issue со списком пропавших файлов; пустой список — закрыть.
+def renamed_rows(mapping, where, paths):
+    """Замены, где имя нового файла другое: их правильность — догадка."""
+    return [(*where[old], paths[old]["name"], c["name"], c["id"]) for old, c in mapping.items()
+            if norm(paths[old]["name"]) != norm(c["name"])]
+
+
+RENAMED_HEAD = "## Заменено по другому имени — проверьте"
+
+
+def sync_issue(lost, renamed=()):
+    """Одна открытая issue. «Пропавшие» — список текущего прогона. «Заменено по
+    другому имени» копится от прогона к прогону и уходит, только когда человек
+    закрыл issue. Нет ни того, ни другого — синк закрывает issue сам.
     Работает только в GitHub Actions (там есть GH_TOKEN), сбой не роняет синк."""
     if not os.environ.get("GH_TOKEN"):
         return
-    body = "Файлы пропали с диска, замену синк не нашёл. Поправьте ссылку в `_src/data.json` вручную.\n\n" + \
-        "".join(f"- `{slug}` · `{k}` · старый id `{fid}`\n" for slug, k, fid in sorted(lost))
     try:
         found = json.loads(gh("issue", "list", "--state", "open", "--limit", "100", "--json", "number,title,body"))
         cur = next((i for i in found if i["title"] == ISSUE_TITLE), None)
-        if lost and not cur:
+        old = (cur["body"].partition(RENAMED_HEAD)[2] if cur else "").splitlines()
+        rows = [l for l in old if l.startswith("- ")]
+        for slug, k, name, new, fid in sorted(renamed):
+            row = f"- `{slug}` · `{k}` · {name} → {new} · новый id `{fid}`"
+            if row not in rows:
+                rows.append(row)
+        body = ""
+        if lost:
+            body += "Файлы пропали с диска, замену синк не нашёл. Поправьте ссылку в `_src/data.json` вручную.\n\n" + \
+                "".join(f"- `{slug}` · `{k}` · старый id `{fid}`\n" for slug, k, fid in sorted(lost))
+        if rows:
+            body += ("\n" if body else "") + RENAMED_HEAD + "\n\n" + "\n".join(rows) + \
+                "\n\nСтроки копятся; снимите их, закрыв issue.\n"
+        if body and not cur:
             gh("issue", "create", "--title", ISSUE_TITLE, "--body", body)
-        elif lost and cur["body"].strip() != body.strip():
+        elif body and cur["body"].strip() != body.strip():
             gh("issue", "edit", str(cur["number"]), "--body", body)
-        elif not lost and cur:
-            gh("issue", "close", str(cur["number"]), "--comment", "Пропавших файлов больше нет.")
+        elif not body and cur:
+            gh("issue", "close", str(cur["number"]), "--comment", "Пропавших файлов и замен по другому имени больше нет.")
     except Exception as exc:
         print(f"::warning::sync: issue о пропавших файлах не обновлена ({type(exc).__name__})")
 
@@ -259,7 +281,7 @@ def main():
 
     for line in warn_lines:
         print(line)
-    sync_issue(lost)
+    sync_issue(lost, renamed_rows(mapping, where, paths))
 
     write_text(PATHS_PATH, dump_json(new_paths))
     write_text(STATE_PATH, dump_json({"items": len(items)}))
