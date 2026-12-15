@@ -9,6 +9,7 @@ permissions:
   contents: write
   pages: write
   actions: write
+  issues: write
 
 concurrency:
   group: sync-drive
@@ -31,6 +32,7 @@ jobs:
         env:
           DRIVE_INDEX_URL: ${{ secrets.DRIVE_INDEX_URL }}
           DRIVE_INDEX_KEY: ${{ secrets.DRIVE_INDEX_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: python _src/sync.py
       - name: Commit and push
         env:
