@@ -64,6 +64,16 @@ def rec_of(c):
             "name": c.get("name"), "mime": c.get("mimeType")}
 
 
+def check_document(fid):
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", fid):
+        raise ValueError("invalid Drive ID")
+    with urllib.request.urlopen(f"https://drive.google.com/file/d/{fid}/view", timeout=10) as response:
+        if response.status != 200 or urllib.parse.urlsplit(response.url).hostname != "drive.google.com":
+            raise ValueError("Drive sign-in required")
+        if b"_DRIVE_VIEWER" not in response.read(65536):
+            raise ValueError("Drive viewer unavailable")
+
+
 def main():
     for st in (sys.stdout, sys.stderr):
         try:
@@ -179,6 +189,15 @@ def main():
 
     if len(mapping) > MAX_REPLACED:
         return fail(f"замен за прогон {len(mapping)} > {MAX_REPLACED} — похоже на сбой, ничего не меняю")
+
+    # Список виден владельцу Drive. Покупателю нужен доступ без авторизации.
+    for old, candidate in mapping.items():
+        slug, key = where[old]
+        if data["labels"][key]["g"] == "docs":
+            try:
+                check_document(candidate["id"])
+            except (OSError, ValueError) as exc:
+                return fail(f"{slug} {key}: новый документ недоступен без входа ({type(exc).__name__})")
 
     # правка data.json
     new_text = text
