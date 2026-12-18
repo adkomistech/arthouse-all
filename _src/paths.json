@@ -83,6 +83,12 @@
   "obj": "Palmetto Park Residence",
   "parent": "1xOd77rBrMAE8IB5GExF8nId3vpA1k2KJ"
  },
+ "188G6RVIWAq_Yu7gQpSoHe85aDZpTaQBr": {
+  "mime": "application/pdf",
+  "name": "План Платежей.pdf",
+  "obj": "Hennessy Residence",
+  "parent": "1dQVcHBBNv_GAVeC-LvhY4xvQxTB2IzlF"
+ },
  "190k-dfQkJZrlYafBCVaDuEnhQ5QhIVja": {
   "mime": "application/vnd.google-apps.folder",
   "name": "Interior Photos",
@@ -185,12 +191,6 @@
   "obj": "Above Element",
   "parent": "1tuBgq4ix2LRo4GoO2VwtLXYaf5EwXiMB"
  },
- "1H44ztj5UpOe8-AB9EnJVPoFi5X6WKe35": {
-  "mime": "application/pdf",
-  "name": "План Платежей.pdf",
-  "obj": "Hennessy Residence",
-  "parent": "1dQVcHBBNv_GAVeC-LvhY4xvQxTB2IzlF"
- },
  "1HCJoHw-48fhZvXQg29ay0w6iAqEJm8Mx": {
   "mime": "application/vnd.google-apps.folder",
   "name": "Exterior Photos",
@@ -202,12 +202,6 @@
   "name": "Sales Kit Palmetto Park ENG.pdf",
   "obj": "Palmetto Park Residence",
   "parent": "1xOd77rBrMAE8IB5GExF8nId3vpA1k2KJ"
- },
- "1IV10aD_8H6xADGcZlL3QN2fQ8qOVXJQA": {
-  "mime": "application/pdf",
-  "name": "Payment Schedule.pdf",
-  "obj": "Hennessy Residence",
-  "parent": "1dQVcHBBNv_GAVeC-LvhY4xvQxTB2IzlF"
  },
  "1IkWUcwEE2Wvh38sQG8FfPPT5kShcb3OZ": {
   "mime": "application/pdf",
@@ -514,6 +508,12 @@
   "name": "Floor Plan",
   "obj": "Palmetto Park Residence",
   "parent": "1xOd77rBrMAE8IB5GExF8nId3vpA1k2KJ"
+ },
+ "1mhMmFYMJwUW9xLE4UzEeyw4QQHuwdjmE": {
+  "mime": "application/pdf",
+  "name": "Payment option.pdf",
+  "obj": "Hennessy Residence",
+  "parent": "1dQVcHBBNv_GAVeC-LvhY4xvQxTB2IzlF"
  },
  "1nDoVeIki4bvwZcCGbhl8nfzaSbbnS8bM": {
   "mime": "application/vnd.google-apps.folder",

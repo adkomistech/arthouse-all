@@ -14,7 +14,7 @@ header{padding:28px 0 24px;border-bottom:1px solid var(--line)}
 h1,h2,.name{font-family:Jost,"Helvetica Neue",Arial,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 h1{margin:0 0 6px;font-size:26px;line-height:1.15}
 .lead{margin:0;color:var(--ink2);font-size:15px}
-main{padding:8px 0 40px}
+main.wrap{padding-top:8px;padding-bottom:40px}
 section{margin-top:32px}
 h2{margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2)}
 .wrap{max-width:760px}
