@@ -193,8 +193,21 @@ def build_project(lang, p):
         for i in items:
             lab = DATA["labels"][i["k"]]
             icon = ICONS[i["t"]]
+            href = drive_url(i, lang)
+            if gk == "docs":
+                key = i["k"]
+                if not re.fullmatch(r"[a-zA-Z0-9_-]+", key):
+                    raise ValueError(f"Invalid document key: {key}")
+                folder = f"{slug}/{key}" if lang == "en" else f"ru/{slug}/{key}"
+                write(f"{folder}/index.html", [
+                    f'<!doctype html><html lang="{lang}"><meta charset="utf-8">',
+                    f'<meta http-equiv="refresh" content="0;url={esc(href)}">',
+                    f'<title>{esc(lab[lang])}</title>',
+                    f'<a href="{esc(href)}">{esc(lab[lang])}</a></html>',
+                ])
+                href = f"{key}/"
             out.append(
-                f'<a class="row" href="{drive_url(i, lang)}" target="_blank" rel="noopener">'
+                f'<a class="row" href="{href}" target="_blank" rel="noopener">'
                 f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">{icon}</svg>'
                 f'<span class="lb">{typo(lab[lang], lang)}</span><span class="hint">{t["hints"][i["t"]]}</span></a>')
         out += ["</div>", "</section>", ""]

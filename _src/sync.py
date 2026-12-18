@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Синхронизация id файлов Google Drive в data.json.
 
-Если файл на диске заменили (новый id при том же имени в той же папке),
+Если файл на диске заменили (новый id при том же имени в той же папке или
+единственный новый файл того же типа в той же папке под другим именем),
 находит замену по списку из Apps Script и правит id в data.json, затем
 пересобирает сайт. Память «где лежал файл» — _src/paths.json,
 число файлов в прошлом списке — _src/sync-state.json.
 
 Коды выхода: 0 — всё в порядке (в том числе предупреждения о пропавших
-файлах), 1 — ошибка или сработала защита, ничего не изменено.
+файлах; о них заводится issue «Синк: пропавшие файлы»), 1 — ошибка или сработала защита, ничего не изменено.
 """
 import json
 import os
@@ -62,6 +63,89 @@ def fail(msg):
 def rec_of(c):
     return {"obj": c.get("objectFolder"), "parent": c.get("parentId"),
             "name": c.get("name"), "mime": c.get("mimeType")}
+
+
+def find_replacement(rec, items, used):
+    """Замена пропавшего файла: тот же объект и тип, id ещё нигде не используется.
+    Сначала по имени; если имя сменили — единственный такой файл в той же папке.
+    shortcut: в списке нет времени создания, «появился после пропажи» не проверяем;
+    любой лишний неиспользуемый файл того же типа в папке делает замену неоднозначной."""
+    mime = rec.get("mime")
+    cands = [c for c in items
+             if c.get("objectFolder") == rec.get("obj")
+             and bool(c.get("isFolder")) == (mime == FOLDER_MIME)
+             and c.get("mimeType") == mime
+             and c["id"] not in used]
+    named = [c for c in cands if norm(c.get("name")) == norm(rec.get("name"))]
+    same = [c for c in named if c.get("parentId") == rec.get("parent")]
+    if same:
+        return same[0] if len(same) == 1 else None
+    if named:
+        return named[0] if len(named) == 1 else None
+    renamed = [c for c in cands if c.get("parentId") == rec.get("parent")]
+    return renamed[0] if len(renamed) == 1 else None
+
+
+ISSUE_TITLE = "Синк: пропавшие файлы"
+
+
+def gh(*args):
+    cmd = ["gh", *args]
+    if os.environ.get("GITHUB_REPOSITORY"):
+        cmd += ["-R", os.environ["GITHUB_REPOSITORY"]]
+    return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
+
+
+def renamed_rows(mapping, where, paths):
+    """Замены, где имя нового файла другое: их правильность — догадка."""
+    return [(*where[old], paths[old]["name"], c["name"], c["id"]) for old, c in mapping.items()
+            if norm(paths[old]["name"]) != norm(c["name"])]
+
+
+RENAMED_HEAD = "## Заменено по другому имени — проверьте"
+
+
+def sync_issue(lost, renamed=()):
+    """Одна открытая issue. «Пропавшие» — список текущего прогона. «Заменено по
+    другому имени» копится от прогона к прогону и уходит, только когда человек
+    закрыл issue. Нет ни того, ни другого — синк закрывает issue сам.
+    Работает только в GitHub Actions (там есть GH_TOKEN), сбой не роняет синк."""
+    if not os.environ.get("GH_TOKEN"):
+        return
+    try:
+        found = json.loads(gh("issue", "list", "--state", "open", "--limit", "100", "--json", "number,title,body"))
+        cur = next((i for i in found if i["title"] == ISSUE_TITLE), None)
+        old = (cur["body"].partition(RENAMED_HEAD)[2] if cur else "").splitlines()
+        rows = [l for l in old if l.startswith("- ")]
+        for slug, k, name, new, fid in sorted(renamed):
+            row = f"- `{slug}` · `{k}` · {name} → {new} · новый id `{fid}`"
+            if row not in rows:
+                rows.append(row)
+        body = ""
+        if lost:
+            body += "Файлы пропали с диска, замену синк не нашёл. Поправьте ссылку в `_src/data.json` вручную.\n\n" + \
+                "".join(f"- `{slug}` · `{k}` · старый id `{fid}`\n" for slug, k, fid in sorted(lost))
+        if rows:
+            body += ("\n" if body else "") + RENAMED_HEAD + "\n\n" + "\n".join(rows) + \
+                "\n\nСтроки копятся; снимите их, закрыв issue.\n"
+        if body and not cur:
+            gh("issue", "create", "--title", ISSUE_TITLE, "--body", body)
+        elif body and cur["body"].strip() != body.strip():
+            gh("issue", "edit", str(cur["number"]), "--body", body)
+        elif not body and cur:
+            gh("issue", "close", str(cur["number"]), "--comment", "Пропавших файлов и замен по другому имени больше нет.")
+    except Exception as exc:
+        print(f"::warning::sync: issue о пропавших файлах не обновлена ({type(exc).__name__})")
+
+
+def check_document(fid):
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", fid):
+        raise ValueError("invalid Drive ID")
+    with urllib.request.urlopen(f"https://drive.google.com/file/d/{fid}/view", timeout=10) as response:
+        if response.status != 200 or urllib.parse.urlsplit(response.url).hostname != "drive.google.com":
+            raise ValueError("Drive sign-in required")
+        if b"_DRIVE_VIEWER" not in response.read(65536):
+            raise ValueError("Drive viewer unavailable")
 
 
 def main():
@@ -140,27 +224,14 @@ def main():
     # поиск замен
     proposals = {}   # old -> candidate
     warn_lines = []
+    lost = []        # (slug, k, id) без замены — для issue
     for slug, k, fid in missing:
         rec = paths.get(fid)
-        cand = None
-        if rec:
-            rmime = rec.get("mime")
-            rfolder = rmime == FOLDER_MIME
-            cands = [c for c in items
-                     if c.get("objectFolder") == rec.get("obj")
-                     and norm(c.get("name")) == norm(rec.get("name"))
-                     and bool(c.get("isFolder")) == rfolder
-                     and c.get("mimeType") == rmime
-                     and c["id"] not in used]
-            same = [c for c in cands if c.get("parentId") == rec.get("parent")]
-            if same:
-                if len(same) == 1:
-                    cand = same[0]
-            elif len(cands) == 1:
-                cand = cands[0]
+        cand = find_replacement(rec, items, used) if rec else None
         if cand:
             proposals[fid] = cand
         else:
+            lost.append((slug, k, fid))
             warn_lines.append(f"::warning::{slug} {k}: файл {fid} пропал с диска, замену не нашёл")
 
     # два старых id не могут стать одним новым (например, en и ru)
@@ -173,12 +244,22 @@ def main():
         if len(olds) > 1:
             for old in olds:
                 slug, k = where[old]
+                lost.append((slug, k, old))
                 warn_lines.append(f"::warning::{slug} {k}: файл {old} пропал с диска, замена {new} спорная (подходит нескольким ссылкам), не меняю")
         else:
             mapping[olds[0]] = proposals[olds[0]]
 
     if len(mapping) > MAX_REPLACED:
         return fail(f"замен за прогон {len(mapping)} > {MAX_REPLACED} — похоже на сбой, ничего не меняю")
+
+    # Список виден владельцу Drive. Покупателю нужен доступ без авторизации.
+    for old, candidate in mapping.items():
+        slug, key = where[old]
+        if data["labels"][key]["g"] == "docs":
+            try:
+                check_document(candidate["id"])
+            except (OSError, ValueError) as exc:
+                return fail(f"{slug} {key}: новый документ недоступен без входа ({type(exc).__name__})")
 
     # правка data.json
     new_text = text
@@ -200,6 +281,7 @@ def main():
 
     for line in warn_lines:
         print(line)
+    sync_issue(lost, renamed_rows(mapping, where, paths))
 
     write_text(PATHS_PATH, dump_json(new_paths))
     write_text(STATE_PATH, dump_json({"items": len(items)}))
